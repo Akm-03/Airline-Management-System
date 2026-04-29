@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMS — Airline Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0a1628;
+    --horizon: #0d2045;
+    --blue: #1a4fce;
+    --accent: #00c8ff;
+    --gold: #f5c542;
+    --text: #e8edf5;
+    --muted: #7a8baa;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --success: #00e5a0;
+    --danger: #ff4d6d;
+    --warn: #ffa94d;
+    --radius: 14px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--sky);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ───────── LAYOUT ───────── */
+  .app { display: flex; min-height: 100vh; }
+
+  /* ───────── SIDEBAR ───────── */
+  .sidebar {
+    width: 240px;
+    background: var(--horizon);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform .3s;
+  }
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--blue), var(--accent));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo-sub { font-size: 10px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 10px;
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    color: var(--muted); transition: all .2s;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--card); color: var(--text); }
+  .nav-item.active { background: linear-gradient(135deg, rgba(26,79,206,0.35), rgba(0,200,255,0.12)); color: var(--accent); border: 1px solid rgba(0,200,255,0.15); }
+  .nav-icon { font-size: 17px; width: 22px; text-align: center; }
+  .nav-label { flex: 1; }
+  .nav-badge { background: var(--accent); color: var(--sky); font-size: 10px; padding: 1px 7px; border-radius: 20px; font-weight: 700; }
+
+  .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--border); }
+  .user-chip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); }
+  .user-avatar { width: 32px; height: 32px; background: linear-gradient(135deg,#1a4fce,#00c8ff); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role { font-size: 11px; color: var(--muted); }
+
+  /* ───────── MAIN ───────── */
+  .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ───────── TOPBAR ───────── */
+  .topbar {
+    padding: 18px 32px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+    background: rgba(10,22,40,0.85); backdrop-filter: blur(16px);
+  }
+  .topbar-title { font-family: var(--font-head); font-size: 22px; font-weight: 700; }
+  .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .2s; font-family: var(--font-body); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), #0ea5e9); color: #fff; }
+  .btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+  .btn-danger { background: rgba(255,77,109,0.15); color: var(--danger); border: 1px solid rgba(255,77,109,0.3); }
+  .btn-danger:hover { background: rgba(255,77,109,0.25); }
+  .btn-success { background: rgba(0,229,160,0.12); color: var(--success); border: 1px solid rgba(0,229,160,0.25); }
+  .btn-success:hover { background: rgba(0,229,160,0.22); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* ───────── CONTENT ───────── */
+  .content { flex: 1; padding: 32px; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeUp .3s ease; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(12px);} to { opacity:1; transform:translateY(0);} }
+
+  /* ───────── STATS ROW ───────── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; }
+  .stat-card.c1::before { background: linear-gradient(90deg,var(--blue),var(--accent)); }
+  .stat-card.c2::before { background: linear-gradient(90deg,#7c3aed,#a78bfa); }
+  .stat-card.c3::before { background: linear-gradient(90deg,var(--success),#00b4d8); }
+  .stat-card.c4::before { background: linear-gradient(90deg,var(--gold),var(--warn)); }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  .stat-value { font-family: var(--font-head); font-size: 32px; font-weight: 800; margin: 6px 0 4px; }
+  .stat-delta { font-size: 12px; }
+  .delta-up { color: var(--success); }
+  .delta-down { color: var(--danger); }
+  .stat-icon { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 38px; opacity: .12; }
+
+  /* ───────── CARDS ───────── */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .card-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ───────── TABLE ───────── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background .15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  tbody td { padding: 13px 14px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: rgba(0,229,160,0.12); color: var(--success); }
+  .badge-red { background: rgba(255,77,109,0.12); color: var(--danger); }
+  .badge-blue { background: rgba(0,200,255,0.12); color: var(--accent); }
+  .badge-gold { background: rgba(245,197,66,0.12); color: var(--gold); }
+
+  /* ───────── FORM ───────── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1/-1; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  input, select, textarea {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); background: rgba(0,200,255,0.05); }
+  select option { background: #0d2045; color: var(--text); }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
+  /* ───────── MODAL ───────── */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); z-index:200; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; animation: fadeIn .2s; }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+  .modal { background: #0d1f3c; border: 1px solid var(--border); border-radius: 18px; padding: 32px; width: 520px; max-width: 95vw; position: relative; }
+  .modal h3 { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+  .modal-close { position: absolute; top: 18px; right: 18px; background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+
+  /* ───────── BOARDING PASS ───────── */
+  .boarding-pass {
+    background: linear-gradient(135deg, #1a4fce 0%, #0ea5e9 50%, #00c8ff 100%);
+    border-radius: 18px; padding: 28px; color: #fff;
+    position: relative; overflow: hidden; max-width: 640px;
+  }
+  .boarding-pass::before { content:''; position:absolute; top:-40px;right:-40px; width:200px;height:200px;background:rgba(255,255,255,.08);border-radius:50%; }
+  .boarding-pass::after { content:''; position:absolute; bottom:-60px;left:-30px; width:180px;height:180px;background:rgba(255,255,255,.05);border-radius:50%; }
+  .bp-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; }
+  .bp-airline { font-family:var(--font-head); font-size:22px; font-weight:800; }
+  .bp-class { background:rgba(255,255,255,.2); padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+  .bp-route { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+  .bp-city { font-family:var(--font-head); font-size:48px; font-weight:800; }
+  .bp-arrow { font-size:28px; opacity:.7; }
+  .bp-info-row { display:grid; grid-template-columns: repeat(4,1fr); gap:12px; }
+  .bp-info { }
+  .bp-info-label { font-size:10px; opacity:.7; text-transform:uppercase; letter-spacing:.8px; }
+  .bp-info-value { font-size:15px; font-weight:600; margin-top:2px; }
+  .bp-divider { border:none; border-top:2px dashed rgba(255,255,255,.3); margin:20px 0; }
+  .bp-barcode { text-align:center; margin-top:8px; font-size:10px; opacity:.5; letter-spacing:3px; }
+
+  /* ───────── FLIGHT TIMELINE ───────── */
+  .flight-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 22px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 24px; cursor: pointer;
+    transition: all .2s;
+  }
+  .flight-card:hover { border-color: rgba(0,200,255,0.3); background: rgba(0,200,255,0.04); }
+  .flight-airline { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--blue),var(--accent)); display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0; }
+  .flight-route { flex:1; }
+  .flight-route-main { display:flex; align-items:center; gap:12px; }
+  .flight-city { font-family:var(--font-head); font-size:20px; font-weight:700; }
+  .flight-dash { flex:1; border-top:1.5px dashed var(--border); position:relative; }
+  .flight-dash::after { content:'✈'; position:absolute; top:-11px; left:50%; transform:translateX(-50%); background:var(--sky); padding:0 4px; color:var(--muted); font-size:14px; }
+  .flight-sub { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:6px; }
+  .flight-meta { text-align:right; }
+  .flight-price { font-family:var(--font-head); font-size:22px; font-weight:800; color:var(--accent); }
+  .flight-seats { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  /* ───────── EMPTY STATE ───────── */
+  .empty { text-align:center; padding: 60px 20px; }
+  .empty-icon { font-size: 52px; margin-bottom: 12px; opacity:.4; }
+  .empty-text { color: var(--muted); font-size: 14px; }
+
+  /* ───────── TOAST ───────── */
+  #toast { position:fixed; bottom:28px; right:28px; z-index:999; display:flex;flex-direction:column;gap:8px; }
+  .toast-msg { background:#0d2045; border:1px solid var(--border); border-radius:10px; padding:12px 18px; font-size:13px; display:flex;align-items:center;gap:10px; animation:slideIn .3s; max-width:320px; box-shadow:0 8px 32px rgba(0,0,0,.4); }
+  .toast-msg.t-success { border-color:rgba(0,229,160,.3); }
+  .toast-msg.t-error { border-color:rgba(255,77,109,.3); }
+  @keyframes slideIn { from{transform:translateX(80px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+  /* ───────── SEARCH BAR ───────── */
+  .search-bar { position:relative; }
+  .search-bar input { padding-left:36px; }
+  .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; }
+
+  /* ───────── RESPONSIVE ───────── */
+  @media(max-width:900px){
+    .sidebar { transform:translateX(-100%); }
+    .main { margin-left:0; }
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .form-grid { grid-template-columns:1fr; }
+    .form-grid-3 { grid-template-columns:1fr; }
+  }
+
+  /* ───────── LOGIN ───────── */
+  #login-screen {
+    position:fixed; inset:0; z-index:500;
+    background: radial-gradient(ellipse at 20% 50%, #0d2045 0%, #0a1628 60%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .login-box { width:420px; max-width:95vw; }
+  .login-logo { text-align:center; margin-bottom:36px; }
+  .login-logo .logo-icon { width:60px;height:60px;border-radius:18px;font-size:28px;margin:0 auto 14px; }
+  .login-logo h1 { font-family:var(--font-head); font-size:28px; font-weight:800; }
+  .login-logo p { color:var(--muted); font-size:13px; margin-top:6px; }
+  .login-card { background: rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:20px; padding:32px; }
+  .login-card h2 { font-family:var(--font-head); font-size:20px; font-weight:700; margin-bottom:24px; }
+  .login-hint { font-size:12px; color:var(--muted); text-align:center; margin-top:16px; }
+
+  /* ───────── SCROLLBAR ───────── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:3px; }
+
+  /* ───────── PNR CHIP ───────── */
+  .pnr-chip { font-family:monospace; background:rgba(0,200,255,0.1); border:1px solid rgba(0,200,255,0.2); padding:2px 8px; border-radius:6px; font-size:12px; color:var(--accent); }
+
+  /* ───────── SECTION TITLE ───────── */
+  .section-title { font-family:var(--font-head); font-size:28px; font-weight:800; margin-bottom:6px; }
+  .section-desc { color:var(--muted); font-size:14px; margin-bottom:28px; }
+
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media(max-width:900px){ .two-col { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon" style="display:flex;align-items:center;justify-content:center;">✈️</div>
+      <h1>AMS</h1>
+      <p>Airline Management System</p>
+    </div>
+    <div class="login-card">
+      <h2>Sign in to your account</h2>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="admin" value="admin">
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" value="admin123">
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:12px;" onclick="doLogin()">Sign In</button>
+      <p class="login-hint">Use <strong>admin</strong> / <strong>admin123</strong> to continue</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">✈️</div>
+        <div>
+          <div class="logo-text">AMS</div>
+          <div class="logo-sub">Airline Management</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="nav('dashboard')">
+        <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="nav('flights')">
+        <span class="nav-icon">🛫</span><span class="nav-label">Flights</span>
+        <span class="nav-badge" id="nb-flights">8</span>
+      </button>
+      <button class="nav-item" onclick="nav('passengers')">
+        <span class="nav-icon">👤</span><span class="nav-label">Passengers</span>
+      </button>
+      <button class="nav-item" onclick="nav('reservations')">
+        <span class="nav-icon">🎫</span><span class="nav-label">Reservations</span>
+      </button>
+      <button class="nav-item" onclick="nav('book')">
+        <span class="nav-icon">➕</span><span class="nav-label">Book Flight</span>
+      </button>
+      <button class="nav-item" onclick="nav('journey')">
+        <span class="nav-icon">🗺️</span><span class="nav-label">Journey Details</span>
+      </button>
+      <button class="nav-item" onclick="nav('cancellation')">
+        <span class="nav-icon">❌</span><span class="nav-label">Cancellation</span>
+      </button>
+      <button class="nav-item" onclick="nav('boarding')">
+        <span class="nav-icon">🪪</span><span class="nav-label">Boarding Pass</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar">A</div>
+        <div>
+          <div class="user-name">Admin</div>
+          <div class="user-role">Super Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-sub" id="page-sub">Welcome back, Admin 👋</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="section active" id="sec-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card c1">
+            <div class="stat-label">Total Flights</div>
+            <div class="stat-value" id="stat-flights">—</div>
+            <div class="stat-delta delta-up">↑ 2 added this week</div>
+            <div class="stat-icon">✈️</div>
+          </div>
+          <div class="stat-card c2">
+            <div class="stat-label">Passengers</div>
+            <div class="stat-value" id="stat-passengers">—</div>
+            <div class="stat-delta delta-up">↑ 12 new today</div>
+            <div class="stat-icon">👥</div>
+          </div>
+          <div class="stat-card c3">
+            <div class="stat-label">Bookings</div>
+            <div class="stat-value" id="stat-bookings">—</div>
+            <div class="stat-delta delta-up">↑ 5 today</div>
+            <div class="stat-icon">🎫</div>
+          </div>
+          <div class="stat-card c4">
+            <div class="stat-label">Cancellations</div>
+            <div class="stat-value" id="stat-cancels">—</div>
+            <div class="stat-delta delta-down">↓ 1 from yesterday</div>
+            <div class="stat-icon">❌</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Upcoming Flights</div><div class="card-sub">Next 24 hours</div></div>
+              <button class="btn btn-ghost btn-sm" onclick="nav('flights')">View All</button>
+            </div>
+            <div id="dash-flights"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Recent Bookings</div><div class="card-sub">Last 5 reservations</div></div>
+              <button class="btn btn-ghost btn-sm" onclick="nav('reservations')">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>PNR</th><th>Passenger</th><th>Flight</th><th>Status</th></tr></thead>
+                <tbody id="dash-bookings"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FLIGHTS ── -->
+      <div class="section" id="sec-flights">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <div class="section-title">Flight Management</div>
+            <div class="section-desc">Manage all scheduled flights</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-flight')">+ Add Flight</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="search-bar" style="width:260px;">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search flights…" oninput="filterFlights(this.value)">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Flight</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Seats</th><th>Fare (₹)</th><th>Status</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="flights-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PASSENGERS ── -->
+      <div class="section" id="sec-passengers">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <div class="section-title">Passenger Records</div>
+            <div class="section-desc">All registered passengers</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-passenger')">+ Add Passenger</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Name</th><th>Nationality</th><th>DOB</th><th>Gender</th><th>Phone</th><th>Aadhar</th><th>Action</th></tr>
+              </thead>
+              <tbody id="passengers-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RESERVATIONS ── -->
+      <div class="section" id="sec-reservations">
+        <div style="margin-bottom:24px;">
+          <div class="section-title">Reservations</div>
+          <div class="section-desc">All flight bookings and their status</div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>PNR</th><th>Passenger</th><th>Flight</th><th>Route</th><th>Date</th><th>Fare (₹)</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="reservations-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BOOK FLIGHT ── -->
+      <div class="section" id="sec-book">
+        <div style="margin-bottom:24px;">
+          <div class="section-title">Book a Flight</div>
+          <div class="section-desc">Search and reserve seats for passengers</div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:18px;">Search Flights</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>From</label>
+              <select id="book-src" onchange="searchFlights()">
+                <option value="">Select Origin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>To</label>
+              <select id="book-dest" onchange="searchFlights()">
+                <option value="">Select Destination</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="book-date">
+            </div>
+            <div class="form-group" style="align-self:flex-end;">
+              <button class="btn btn-primary" style="width:100%;" onclick="searchFlights()">Search Flights</button>
+            </div>
+          </div>
+        </div>
+        <div id="search-results"></div>
+      </div>
+
+      <!-- ── JOURNEY ── -->
+      <div class="section" id="sec-journey">
+        <div style="margin-bottom:24px;">
+          <div class="section-title">Journey Details</div>
+          <div class="section-desc">Track passenger journeys by PNR</div>
+        </div>
+        <div class="card" style="max-width:500px;margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:16px;">Look Up Journey</div>
+          <div style="display:flex;gap:10px;">
+            <input type="text" id="journey-pnr" placeholder="Enter PNR number…" style="flex:1;">
+            <button class="btn btn-primary" onclick="lookupJourney()">Search</button>
+          </div>
+        </div>
+        <div id="journey-result"></div>
+      </div>
+
+      <!-- ── CANCELLATION ── -->
+      <div class="section" id="sec-cancellation">
+        <div style="margin-bottom:24px;">
+          <div class="section-title">Ticket Cancellation</div>
+          <div class="section-desc">Cancel a booking by PNR number</div>
+        </div>
+        <div class="card" style="max-width:500px;margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:16px;">Cancel Ticket</div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>PNR Number</label>
+            <input type="text" id="cancel-pnr" placeholder="e.g. PNR20240001">
+          </div>
+          <div id="cancel-preview" style="margin-bottom:14px;"></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-ghost" onclick="previewCancel()">Preview</button>
+            <button class="btn btn-danger" onclick="confirmCancel()">Cancel Ticket</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">Cancellation History</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>PNR</th><th>Passenger</th><th>Flight</th><th>Cancelled On</th><th>Refund (₹)</th></tr></thead>
+              <tbody id="cancel-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BOARDING PASS ── -->
+      <div class="section" id="sec-boarding">
+        <div style="margin-bottom:24px;">
+          <div class="section-title">Boarding Pass</div>
+          <div class="section-desc">Generate boarding pass by PNR</div>
+        </div>
+        <div class="card" style="max-width:500px;margin-bottom:28px;">
+          <div class="card-title" style="margin-bottom:16px;">Enter PNR</div>
+          <div style="display:flex;gap:10px;">
+            <input type="text" id="board-pnr" placeholder="Enter PNR number…" style="flex:1;">
+            <button class="btn btn-primary" onclick="generateBoarding()">Generate</button>
+          </div>
+        </div>
+        <div id="boarding-pass-container"></div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ── MODALS ── -->
+
+<!-- Add Flight -->
+<div class="modal-overlay" id="modal-add-flight">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-flight')">✕</button>
+    <h3>Add New Flight</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Flight Name</label><input id="af-name" placeholder="e.g. IndiGo Express"></div>
+      <div class="form-group"><label>Flight Code</label><input id="af-code" placeholder="e.g. 6E-201"></div>
+      <div class="form-group"><label>Source City</label><input id="af-src" placeholder="e.g. Delhi"></div>
+      <div class="form-group"><label>Destination City</label><input id="af-dest" placeholder="e.g. Mumbai"></div>
+      <div class="form-group"><label>Departure</label><input type="time" id="af-dep" value="06:00"></div>
+      <div class="form-group"><label>Arrival</label><input type="time" id="af-arr" value="08:30"></div>
+      <div class="form-group"><label>Total Seats</label><input type="number" id="af-seats" value="120"></div>
+      <div class="form-group"><label>Fare (₹)</label><input type="number" id="af-fare" value="3500"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-flight')">Cancel</button>
+      <button class="btn btn-primary" onclick="addFlight()">Add Flight</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Passenger -->
+<div class="modal-overlay" id="modal-add-passenger">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-passenger')">✕</button>
+    <h3>Add Passenger</h3>
+    <div class="form-grid">
+      <div class="form-group full"><label>Full Name</label><input id="ap-name" placeholder="Full legal name"></div>
+      <div class="form-group"><label>Date of Birth</label><input type="date" id="ap-dob"></div>
+      <div class="form-group"><label>Gender</label><select id="ap-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label>Nationality</label><input id="ap-nat" placeholder="e.g. Indian" value="Indian"></div>
+      <div class="form-group"><label>Phone</label><input id="ap-phone" placeholder="10-digit number"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="ap-email" placeholder="email@example.com"></div>
+      <div class="form-group full"><label>Aadhar Number</label><input id="ap-aadhar" placeholder="12-digit Aadhar"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-passenger')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPassenger()">Register Passenger</button>
+    </div>
+  </div>
+</div>
+
+<!-- Book Confirm -->
+<div class="modal-overlay" id="modal-book-confirm">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-book-confirm')">✕</button>
+    <h3>Confirm Booking</h3>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>Select Passenger</label>
+      <select id="bc-passenger"></select>
+    </div>
+    <div id="bc-flight-info" style="margin-bottom:18px;"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-book-confirm')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmBook()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════════════
+let db = {
+  flights: [
+    {id:'F001', name:'Air India Express', code:'AI-202', src:'Delhi', dest:'Mumbai', dep:'06:00', arr:'08:10', seats:140, available:42, fare:4500, status:'On Time'},
+    {id:'F002', name:'IndiGo', code:'6E-321', src:'Mumbai', dest:'Bengaluru', dep:'09:30', arr:'11:15', seats:180, available:12, fare:2800, status:'On Time'},
+    {id:'F003', name:'SpiceJet', code:'SG-101', src:'Chennai', dest:'Delhi', dep:'13:45', arr:'16:30', seats:150, available:89, fare:3200, status:'Delayed'},
+    {id:'F004', name:'Vistara', code:'UK-765', src:'Bengaluru', dest:'Hyderabad', dep:'07:15', arr:'08:30', seats:100, available:31, fare:5200, status:'On Time'},
+    {id:'F005', name:'Air Asia', code:'I5-441', src:'Kolkata', dest:'Delhi', dep:'17:00', arr:'19:50', seats:180, available:0, fare:2200, status:'Full'},
+    {id:'F006', name:'Go First', code:'G8-552', src:'Delhi', dest:'Goa', dep:'11:30', arr:'14:00', seats:130, available:55, fare:3800, status:'On Time'},
+    {id:'F007', name:'Air India', code:'AI-115', src:'Mumbai', dest:'London', dep:'23:45', arr:'06:30+1', seats:250, available:78, fare:42000, status:'On Time'},
+    {id:'F008', name:'IndiGo', code:'6E-888', src:'Hyderabad', dest:'Chennai', dep:'16:00', arr:'17:20', seats:160, available:104, fare:1900, status:'Boarding'},
+  ],
+  passengers: [
+    {id:'P001', name:'Ravi Kumar', nat:'Indian', dob:'1990-05-14', gender:'Male', phone:'9876543210', email:'ravi@email.com', aadhar:'1234 5678 9012'},
+    {id:'P002', name:'Priya Sharma', nat:'Indian', dob:'1995-11-22', gender:'Female', phone:'9123456789', email:'priya@email.com', aadhar:'9876 5432 1098'},
+    {id:'P003', name:'Arjun Mehta', nat:'Indian', dob:'1988-03-09', gender:'Male', phone:'8765432109', email:'arjun@email.com', aadhar:'1122 3344 5566'},
+    {id:'P004', name:'Sneha Patel', nat:'Indian', dob:'2000-07-30', gender:'Female', phone:'7654321098', email:'sneha@email.com', aadhar:'6677 8899 0011'},
+  ],
+  reservations: [
+    {pnr:'PNR20240001', passId:'P001', flightId:'F001', date:'2024-12-01', fare:4500, status:'Confirmed'},
+    {pnr:'PNR20240002', passId:'P002', flightId:'F002', date:'2024-12-02', fare:2800, status:'Confirmed'},
+    {pnr:'PNR20240003', passId:'P003', flightId:'F003', date:'2024-12-03', fare:3200, status:'Confirmed'},
+    {pnr:'PNR20240004', passId:'P004', flightId:'F006', date:'2024-12-04', fare:3800, status:'Confirmed'},
+  ],
+  cancellations: [
+    {pnr:'PNR20231201', passenger:'Amit Singh', flight:'AI-202', cancelledOn:'2024-11-28', refund:4050},
+  ]
+};
+
+let selectedFlightForBook = null;
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+function doLogin(){
+  const u = document.getElementById('login-user').value;
+  const p = document.getElementById('login-pass').value;
+  if(u==='admin' && p==='admin123'){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    render();
+    toast('Welcome back, Admin!','✅');
+  } else {
+    toast('Invalid username or password','❌','t-error');
+  }
+}
+function logout(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+// ═══════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════
+const titles = {
+  dashboard:{title:'Dashboard',sub:'Welcome back, Admin 👋'},
+  flights:{title:'Flight Management',sub:'Manage all scheduled flights'},
+  passengers:{title:'Passenger Records',sub:'All registered passengers'},
+  reservations:{title:'Reservations',sub:'All bookings'},
+  book:{title:'Book Flight',sub:'Search & reserve seats'},
+  journey:{title:'Journey Details',sub:'Track journeys by PNR'},
+  cancellation:{title:'Ticket Cancellation',sub:'Cancel bookings'},
+  boarding:{title:'Boarding Pass',sub:'Generate boarding passes'},
+};
+function nav(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-item');
+  btns.forEach(b=>{ if(b.getAttribute('onclick')===`nav('${id}')`) b.classList.add('active'); });
+  document.getElementById('page-title').textContent = titles[id]?.title || id;
+  document.getElementById('page-sub').textContent = titles[id]?.sub || '';
+  render();
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function render(){
+  renderStats();
+  renderDashFlights();
+  renderDashBookings();
+  renderFlightsTable();
+  renderPassengersTable();
+  renderReservationsTable();
+  renderCancelTable();
+  updateBadges();
+  populateBookSelects();
+}
+
+function getPassenger(id){ return db.passengers.find(p=>p.id===id)||{name:'Unknown'}; }
+function getFlight(id){ return db.flights.find(f=>f.id===id)||{name:'?',code:'?',src:'?',dest:'?'}; }
+
+function renderStats(){
+  document.getElementById('stat-flights').textContent = db.flights.length;
+  document.getElementById('stat-passengers').textContent = db.passengers.length;
+  document.getElementById('stat-bookings').textContent = db.reservations.length;
+  document.getElementById('stat-cancels').textContent = db.cancellations.length;
+}
+
+function renderDashFlights(){
+  const el = document.getElementById('dash-flights');
+  const upcoming = db.flights.slice(0,4);
+  el.innerHTML = upcoming.map(f=>`
+    <div class="flight-card" onclick="nav('flights')">
+      <div class="flight-airline">✈</div>
+      <div class="flight-route">
+        <div class="flight-route-main">
+          <span class="flight-city">${f.src.substring(0,3).toUpperCase()}</span>
+          <div class="flight-dash"></div>
+          <span class="flight-city">${f.dest.substring(0,3).toUpperCase()}</span>
+        </div>
+        <div class="flight-sub">
+          <span>${f.name} · ${f.code}</span>
+          <span>${f.dep} – ${f.arr}</span>
+        </div>
+      </div>
+      <div class="flight-meta">
+        <div class="flight-price">₹${f.fare.toLocaleString()}</div>
+        <div class="flight-seats">${f.available} seats</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDashBookings(){
+  const tbody = document.getElementById('dash-bookings');
+  const recent = db.reservations.slice(-5).reverse();
+  tbody.innerHTML = recent.map(r=>{
+    const p = getPassenger(r.passId);
+    const f = getFlight(r.flightId);
+    const statusBadge = r.status==='Confirmed'?'badge-green':'badge-red';
+    return `<tr>
+      <td><span class="pnr-chip">${r.pnr}</span></td>
+      <td>${p.name}</td>
+      <td>${f.code}</td>
+      <td><span class="badge ${statusBadge}">${r.status}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">No reservations yet</td></tr>';
+}
+
+function renderFlightsTable(filter=''){
+  const tbody = document.getElementById('flights-table');
+  const filtered = db.flights.filter(f=>
+    f.name.toLowerCase().includes(filter.toLowerCase()) ||
+    f.code.toLowerCase().includes(filter.toLowerCase()) ||
+    f.src.toLowerCase().includes(filter.toLowerCase()) ||
+    f.dest.toLowerCase().includes(filter.toLowerCase())
+  );
+  tbody.innerHTML = filtered.map(f=>{
+    const badge = f.status==='On Time'?'badge-green':f.status==='Delayed'?'badge-gold':f.status==='Boarding'?'badge-blue':'badge-red';
+    return `<tr>
+      <td><strong>${f.name}</strong><br><small style="color:var(--muted)">${f.code}</small></td>
+      <td>${f.src} → ${f.dest}</td>
+      <td>${f.dep}</td>
+      <td>${f.arr}</td>
+      <td>${f.available}/${f.seats}</td>
+      <td>₹${f.fare.toLocaleString()}</td>
+      <td><span class="badge ${badge}">${f.status}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteFlight('${f.id}')">Remove</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">No flights found</td></tr>';
+}
+
+function filterFlights(v){ renderFlightsTable(v); }
+
+function renderPassengersTable(){
+  const tbody = document.getElementById('passengers-table');
+  tbody.innerHTML = db.passengers.map(p=>`<tr>
+    <td><span class="pnr-chip">${p.id}</span></td>
+    <td>${p.name}</td>
+    <td>${p.nat}</td>
+    <td>${p.dob}</td>
+    <td>${p.gender}</td>
+    <td>${p.phone}</td>
+    <td>${p.aadhar}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="deletePassenger('${p.id}')">Delete</button></td>
+  </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">No passengers</td></tr>';
+}
+
+function renderReservationsTable(){
+  const tbody = document.getElementById('reservations-table');
+  tbody.innerHTML = db.reservations.map(r=>{
+    const p = getPassenger(r.passId);
+    const f = getFlight(r.flightId);
+    const badge = r.status==='Confirmed'?'badge-green':'badge-red';
+    return `<tr>
+      <td><span class="pnr-chip">${r.pnr}</span></td>
+      <td>${p.name}</td>
+      <td>${f.name}<br><small style="color:var(--muted)">${f.code}</small></td>
+      <td>${f.src} → ${f.dest}</td>
+      <td>${r.date}</td>
+      <td>₹${r.fare.toLocaleString()}</td>
+      <td><span class="badge ${badge}">${r.status}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="viewBoarding('${r.pnr}')">🪪</button>
+        <button class="btn btn-danger btn-sm" onclick="quickCancel('${r.pnr}')">Cancel</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">No reservations</td></tr>';
+}
+
+function renderCancelTable(){
+  const tbody = document.getElementById('cancel-table');
+  tbody.innerHTML = db.cancellations.map(c=>`<tr>
+    <td><span class="pnr-chip">${c.pnr}</span></td>
+    <td>${c.passenger}</td>
+    <td>${c.flight}</td>
+    <td>${c.cancelledOn}</td>
+    <td>₹${c.refund.toLocaleString()}</td>
+  </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted);">No cancellations</td></tr>';
+}
+
+function updateBadges(){
+  document.getElementById('nb-flights').textContent = db.flights.length;
+}
+
+// ═══════════════════════════════════════════
+// FLIGHTS
+// ═══════════════════════════════════════════
+function addFlight(){
+  const name = v('af-name'), code = v('af-code'), src = v('af-src'), dest = v('af-dest');
+  const dep = v('af-dep'), arr = v('af-arr');
+  const seats = parseInt(v('af-seats'))||120, fare = parseInt(v('af-fare'))||3000;
+  if(!name||!code||!src||!dest){ toast('Please fill all required fields','⚠️','t-error'); return; }
+  const id = 'F'+(db.flights.length+1).toString().padStart(3,'0');
+  db.flights.push({id,name,code,src,dest,dep,arr,seats,available:seats,fare,status:'On Time'});
+  closeModal('modal-add-flight');
+  render();
+  toast(`Flight ${code} added successfully!`,'✅');
+}
+function deleteFlight(id){
+  db.flights = db.flights.filter(f=>f.id!==id);
+  render();
+  toast('Flight removed','🗑️');
+}
+
+// ═══════════════════════════════════════════
+// PASSENGERS
+// ═══════════════════════════════════════════
+function addPassenger(){
+  const name = v('ap-name'), nat = v('ap-nat'), dob = v('ap-dob');
+  const gender = v('ap-gender'), phone = v('ap-phone'), email = v('ap-email'), aadhar = v('ap-aadhar');
+  if(!name||!phone){ toast('Name and phone are required','⚠️','t-error'); return; }
+  const id = 'P'+(db.passengers.length+1).toString().padStart(3,'0');
+  db.passengers.push({id,name,nat,dob,gender,phone,email,aadhar});
+  closeModal('modal-add-passenger');
+  render();
+  toast(`${name} registered successfully!`,'✅');
+}
+function deletePassenger(id){
+  db.passengers = db.passengers.filter(p=>p.id!==id);
+  render();
+  toast('Passenger removed','🗑️');
+}
+
+// ═══════════════════════════════════════════
+// BOOK
+// ═══════════════════════════════════════════
+function populateBookSelects(){
+  const srcs = [...new Set(db.flights.map(f=>f.src))];
+  const dests = [...new Set(db.flights.map(f=>f.dest))];
+  const srcEl = document.getElementById('book-src');
+  const destEl = document.getElementById('book-dest');
+  const curSrc = srcEl.value, curDest = destEl.value;
+  srcEl.innerHTML = '<option value="">Any Origin</option>'+srcs.map(s=>`<option ${s===curSrc?'selected':''}>${s}</option>`).join('');
+  destEl.innerHTML = '<option value="">Any Destination</option>'+dests.map(d=>`<option ${d===curDest?'selected':''}>${d}</option>`).join('');
+}
+
+function searchFlights(){
+  const src = document.getElementById('book-src').value;
+  const dest = document.getElementById('book-dest').value;
+  const res = document.getElementById('search-results');
+  const matches = db.flights.filter(f=>
+    (!src||f.src===src) && (!dest||f.dest===dest) && f.available>0
+  );
+  if(!matches.length){
+    res.innerHTML = `<div class="empty"><div class="empty-icon">✈️</div><div class="empty-text">No available flights for this route</div></div>`;
+    return;
+  }
+  res.innerHTML = `<div class="card-title" style="margin-bottom:14px;">${matches.length} flight(s) found</div>`+matches.map(f=>`
+    <div class="flight-card">
+      <div class="flight-airline">✈</div>
+      <div class="flight-route">
+        <div class="flight-route-main">
+          <span class="flight-city">${f.src.substring(0,3).toUpperCase()}</span>
+          <div class="flight-dash"></div>
+          <span class="flight-city">${f.dest.substring(0,3).toUpperCase()}</span>
+        </div>
+        <div class="flight-sub">
+          <span>${f.name} · ${f.code}</span>
+          <span>${f.dep} → ${f.arr}</span>
+        </div>
+      </div>
+      <div class="flight-meta">
+        <div class="flight-price">₹${f.fare.toLocaleString()}</div>
+        <div class="flight-seats">${f.available} seats left</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openBookModal('${f.id}')">Book Now</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openBookModal(flightId){
+  selectedFlightForBook = flightId;
+  const f = getFlight(flightId);
+  const sel = document.getElementById('bc-passenger');
+  sel.innerHTML = db.passengers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  document.getElementById('bc-flight-info').innerHTML = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;">
+      <div style="font-weight:700;margin-bottom:6px;">${f.name} (${f.code})</div>
+      <div style="color:var(--muted);font-size:13px;">${f.src} → ${f.dest} · ${f.dep}–${f.arr}</div>
+      <div style="color:var(--accent);font-weight:700;margin-top:6px;">₹${f.fare.toLocaleString()}</div>
+    </div>`;
+  openModal('modal-book-confirm');
+}
+
+function confirmBook(){
+  const passId = document.getElementById('bc-passenger').value;
+  const f = getFlight(selectedFlightForBook);
+  if(f.available===0){ toast('No seats available!','❌','t-error'); return; }
+  const pnr = 'PNR'+Date.now().toString().slice(-8);
+  const date = new Date().toISOString().slice(0,10);
+  db.reservations.push({pnr, passId, flightId:selectedFlightForBook, date, fare:f.fare, status:'Confirmed'});
+  f.available = Math.max(0, f.available-1);
+  closeModal('modal-book-confirm');
+  render();
+  toast(`Booking confirmed! PNR: ${pnr}`,'🎫');
+}
+
+// ═══════════════════════════════════════════
+// JOURNEY
+// ═══════════════════════════════════════════
+function lookupJourney(){
+  const pnr = document.getElementById('journey-pnr').value.trim();
+  const res = document.getElementById('journey-result');
+  const r = db.reservations.find(x=>x.pnr===pnr);
+  if(!r){ res.innerHTML=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">No journey found for PNR <strong>${pnr}</strong></div></div>`; return; }
+  const p = getPassenger(r.passId);
+  const f = getFlight(r.flightId);
+  res.innerHTML=`<div class="card" style="max-width:600px;">
+    <div class="card-title" style="margin-bottom:20px;">Journey Details</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:14px;">
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">PNR</div><div class="pnr-chip">${r.pnr}</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Status</div><span class="badge badge-green">${r.status}</span></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Passenger</div><div>${p.name}</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Nationality</div><div>${p.nat}</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Flight</div><div>${f.name} (${f.code})</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Date</div><div>${r.date}</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Source</div><div>${f.src}</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Destination</div><div>${f.dest}</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Departure</div><div>${f.dep}</div></div>
+      <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px;">Fare</div><div>₹${r.fare.toLocaleString()}</div></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px;">
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('board-pnr').value='${r.pnr}';nav('boarding');generateBoarding();">View Boarding Pass</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+// CANCELLATION
+// ═══════════════════════════════════════════
+function previewCancel(){
+  const pnr = document.getElementById('cancel-pnr').value.trim();
+  const el = document.getElementById('cancel-preview');
+  const r = db.reservations.find(x=>x.pnr===pnr&&x.status==='Confirmed');
+  if(!r){ el.innerHTML=`<div style="color:var(--danger);font-size:13px;">No active booking found for this PNR.</div>`; return; }
+  const p = getPassenger(r.passId), f = getFlight(r.flightId);
+  const refund = Math.round(r.fare*0.9);
+  el.innerHTML=`<div style="background:rgba(255,77,109,0.06);border:1px solid rgba(255,77,109,.2);border-radius:10px;padding:14px;font-size:13px;">
+    <div style="font-weight:700;margin-bottom:6px;">${p.name} · ${f.code}</div>
+    <div style="color:var(--muted);">${f.src} → ${f.dest} on ${r.date}</div>
+    <div style="margin-top:8px;">Refund: <strong style="color:var(--success);">₹${refund.toLocaleString()}</strong> (90% of fare)</div>
+  </div>`;
+}
+
+function confirmCancel(){
+  const pnr = document.getElementById('cancel-pnr').value.trim();
+  const r = db.reservations.find(x=>x.pnr===pnr&&x.status==='Confirmed');
+  if(!r){ toast('No active booking found','❌','t-error'); return; }
+  const p = getPassenger(r.passId), f = getFlight(r.flightId);
+  r.status = 'Cancelled';
+  const fl = db.flights.find(x=>x.id===r.flightId);
+  if(fl) fl.available++;
+  db.cancellations.push({pnr,passenger:p.name,flight:f.code,cancelledOn:new Date().toISOString().slice(0,10),refund:Math.round(r.fare*.9)});
+  document.getElementById('cancel-pnr').value='';
+  document.getElementById('cancel-preview').innerHTML='';
+  render();
+  toast(`Booking ${pnr} cancelled. Refund initiated.`,'✅');
+}
+
+function quickCancel(pnr){
+  document.getElementById('cancel-pnr').value=pnr;
+  nav('cancellation');
+  previewCancel();
+}
+
+// ═══════════════════════════════════════════
+// BOARDING PASS
+// ═══════════════════════════════════════════
+function generateBoarding(){
+  const pnr = document.getElementById('board-pnr').value.trim();
+  const container = document.getElementById('boarding-pass-container');
+  const r = db.reservations.find(x=>x.pnr===pnr);
+  if(!r){ container.innerHTML=`<div class="empty"><div class="empty-icon">🪪</div><div class="empty-text">No booking found for PNR <strong>${pnr}</strong></div></div>`; return; }
+  if(r.status==='Cancelled'){ container.innerHTML=`<div class="empty"><div class="empty-icon">❌</div><div class="empty-text">This ticket has been cancelled.</div></div>`; return; }
+  const p = getPassenger(r.passId), f = getFlight(r.flightId);
+  const seat = 'A'+(Math.floor(Math.random()*40)+1).toString().padStart(2,'0');
+  const gate = 'G'+(Math.floor(Math.random()*20)+1);
+  container.innerHTML=`
+    <div class="boarding-pass">
+      <div class="bp-top">
+        <div>
+          <div class="bp-airline">✈ ${f.name}</div>
+          <div style="opacity:.7;font-size:13px;margin-top:4px;">${f.code} · Economy</div>
+        </div>
+        <div class="bp-class">BOARDING PASS</div>
+      </div>
+      <div class="bp-route">
+        <div><div class="bp-city">${f.src.substring(0,3).toUpperCase()}</div><div style="font-size:12px;opacity:.7">${f.src}</div></div>
+        <div class="bp-arrow">✈</div>
+        <div><div class="bp-city">${f.dest.substring(0,3).toUpperCase()}</div><div style="font-size:12px;opacity:.7">${f.dest}</div></div>
+      </div>
+      <div class="bp-info-row">
+        <div class="bp-info"><div class="bp-info-label">Passenger</div><div class="bp-info-value">${p.name}</div></div>
+        <div class="bp-info"><div class="bp-info-label">Date</div><div class="bp-info-value">${r.date}</div></div>
+        <div class="bp-info"><div class="bp-info-label">Seat</div><div class="bp-info-value">${seat}</div></div>
+        <div class="bp-info"><div class="bp-info-label">Gate</div><div class="bp-info-value">${gate}</div></div>
+      </div>
+      <hr class="bp-divider">
+      <div class="bp-info-row">
+        <div class="bp-info"><div class="bp-info-label">Departure</div><div class="bp-info-value">${f.dep}</div></div>
+        <div class="bp-info"><div class="bp-info-label">Arrival</div><div class="bp-info-value">${f.arr}</div></div>
+        <div class="bp-info"><div class="bp-info-label">PNR</div><div class="bp-info-value" style="font-size:12px;">${pnr}</div></div>
+        <div class="bp-info"><div class="bp-info-label">Fare</div><div class="bp-info-value">₹${r.fare.toLocaleString()}</div></div>
+      </div>
+      <div class="bp-barcode" style="margin-top:20px;">||| || | ||| || | ||| || | ||| || | ||| || | ||| |<br>${pnr}</div>
+    </div>`;
+}
+
+function viewBoarding(pnr){
+  document.getElementById('board-pnr').value=pnr;
+  nav('boarding');
+  generateBoarding();
+}
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+function v(id){ return document.getElementById(id)?.value||''; }
+
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+function toast(msg, icon='ℹ️', cls='t-success'){
+  const t = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className=`toast-msg ${cls}`;
+  el.innerHTML=`<span>${icon}</span><span>${msg}</span>`;
+  t.appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// Init date inputs
+const today = new Date().toISOString().slice(0,10);
+document.querySelectorAll('input[type="date"]').forEach(i=>{ if(!i.value) i.value=today; });
+</script>
+</body>
+</html>
